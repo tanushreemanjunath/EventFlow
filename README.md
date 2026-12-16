@@ -1,3 +1,4 @@
+
 # EventFlow – College Event Management System
 
 A small full-stack college project with two separate password-protected areas:
