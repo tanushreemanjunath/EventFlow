@@ -1,16 +1,38 @@
+
 pipeline {
   agent any
+
   stages {
-    stage('Checkout') { steps { checkout scm } }
+    stage('Checkout') {
+      steps {
+        checkout scm
+      }
+    }
+
     stage('Install and Test') {
       steps {
         bat 'npm install'
         bat 'npm test'
       }
     }
-    stage('Docker Build') {
-      steps { bat 'docker build -t eventflow:%BUILD_NUMBER% .' }
+
+    stage('SonarQube Analysis') {
+      steps {
+        script {
+          def scannerHome = tool 'SonarScanner'
+          withSonarQubeEnv('SonarQube') {
+            bat "\"${scannerHome}\\bin\\sonar-scanner.bat\""
+          }
+        }
+      }
     }
+
+    stage('Docker Build') {
+      steps {
+        bat 'docker build -t eventflow:%BUILD_NUMBER% .'
+      }
+    }
+
     stage('Run Container') {
       steps {
         bat 'docker rm -f eventflow-demo 2>NUL || exit /b 0'
